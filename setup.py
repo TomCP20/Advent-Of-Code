@@ -5,14 +5,14 @@ import subprocess
 
 dirname = os.path.dirname(__file__)
 
-YEAR = 2023
-DAYS = 25
+YEAR = 2026
+DAYS = 12
 INPUTS = True
 PYTHON = True
 CPP = False
 CS = False
 FS = False
-RUST = False
+RUST = True
 
 def makefile(directory: str, name: str):
     """creates an empty file with name name in directory directory"""
