@@ -9,6 +9,7 @@ def main():
         barcodes = f.read().splitlines()
 
     print(sum(num_instructions(barcode) for barcode in barcodes))
+    print(num_instructions("".join(barcodes)))
 
 
 def num_instructions(barcode: str):
