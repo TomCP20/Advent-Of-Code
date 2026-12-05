@@ -22,7 +22,7 @@ def get_function(button: str) -> Callable[[int], int]:
             return lambda x: x * 10 + int(s)
 
 
-def bfs(functions: list[Callable[[int], int]]):
+def bfs_1(functions: list[Callable[[int], int]]):
     """Breadth-First Search"""
     visited = {0}
     queue = deque([(0, 0)])
@@ -37,13 +37,27 @@ def bfs(functions: list[Callable[[int], int]]):
                 queue.append((neighbor, depth + 1))
     return visited
 
+def bfs_2(functions: list[Callable[[int], int]]):
+    """Breadth-First Search"""
+    visited = {0}
+    queue = deque([0])
+    while queue:
+        node = queue.popleft()
+        for func in functions:
+            neighbor = func(node)
+            if neighbor < 10000 and neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+    return visited
+
 
 def main():
     """Solves Part 1 and 2 of Day 5"""
     with open(0, encoding="utf-8") as f:
         buttons = f.read().split()
     functions = list(map(get_function, buttons))
-    print(sum(bfs(functions)))
+    print(sum(bfs_1(functions)))
+    print(sum(bfs_2(functions)))
 
 
 main()
