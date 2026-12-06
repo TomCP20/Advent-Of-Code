@@ -1,19 +1,16 @@
 """Advent of Code - 2026 - Day 6"""
 
 from collections import defaultdict, deque
-import re
 
 
 def bfs(graph: dict[int, set[int]], start: int):
+    """Breadth-first search"""
     visited = {start}
     queue = deque([(start, 0)])
-
     max_distance = 0
-
     while queue:
         node, distance = queue.popleft()
         max_distance = max(distance, max_distance)
-
         for neighbor in graph[node]:
             if neighbor not in visited:
                 visited.add(neighbor)
@@ -27,7 +24,9 @@ def main():
         lines = f.read().splitlines()
     graph: dict[int, set[int]] = defaultdict(set)
     for line in lines:
-        a, *b = map(int, re.split(r"-|,", line))
+        head, tail = line.split("-")
+        a = int(head)
+        b = list(map(int, tail.split(",")))
         graph[a].update(b)
         for light in b:
             graph[light].add(a)
