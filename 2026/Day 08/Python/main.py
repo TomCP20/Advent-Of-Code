@@ -1,53 +1,66 @@
 """Advent of Code - 2026 - Day 8"""
 
-import re
+import numpy as np
 
-
-def get_location(
-    labels: dict[str, tuple[int, int] | tuple[int, int, str] | tuple[str, str]],
-    loc_label: str,
-) -> tuple[int, int]:
-    """Get the location of the given label"""
-    match labels[loc_label]:
-        case (int() as x, int() as y):
-            return (x, y)
-        case (int() as dx, int() as dy, str() as label):
-            ox, oy = get_location(labels, label)
-            x, y = ox + dx, oy + dy
-            labels[loc_label] = (x, y)
-            return (x, y)
-        case (str() as label1, str() as label2):
-            x1, y1 = get_location(labels, label1)
-            x2, y2 = get_location(labels, label2)
-            x, y = (x1 + x2)//2, (y1 + y2)//2
-            labels[loc_label] = (x, y)
-            return (x, y)
+type Instructions = list[tuple[str, int, int] | tuple[str, int, int, str] | tuple[str, str, str]]
 
 
 def main():
     """Solves Part 1 and 2 of Day 8"""
     with open(0, encoding="utf-8") as f:
-        instructions = f.read().splitlines()
-    labels: dict[str, tuple[int, int] | tuple[int, int, str] | tuple[str, str]] = {}
-    for instr in instructions:
-        m = re.fullmatch(r"(\w+) is at (\d+),(\d+)", instr)
-        if m:
-            label, x, y = m.groups()
-            labels[label] = (int(x), int(y))
-            continue
-        m = re.fullmatch(r"(\w+) is ([+-]\d+),([+-]\d+) from (\w+)", instr)
-        if m:
-            label1, x, y, label2 = m.groups()
-            labels[label1] = (int(x), int(y), label2)
-            continue
-        m = re.fullmatch(r"(\w+) is between (\w+) and (\w+)", instr)
-        if m:
-            label1, label2, label3 = m.groups()
-            labels[label1] = (label2, label3)
-            continue
-        assert False
-    location = get_location(labels, "SHOVEL")
-    print(f"{location[0]},{location[1]}")
+        lines = f.read().splitlines()
+
+    instructions: Instructions = []
+    labels: set[str] = set()
+
+    for line in lines:
+        match line.split():
+            case label1, _, _, p:
+                x, y = p.split(",")
+                instructions.append((label1, int(x), int(y)))
+                labels.add(label1)
+            case label1, _, p, _, label2:
+                x, y = p.split(",")
+                instructions.append((label1, int(x), int(y), label2))
+                labels.add(label1)
+                labels.add(label2)
+            case label1, _, _, label2, _, label3:
+                instructions.append((label1, label2, label3))
+                labels.add(label1)
+                labels.add(label2)
+                labels.add(label3)
+            case _:
+                assert False
+
+    label_index = {label: i for i, label in enumerate(labels)}
+
+    matrix_a: list[list[int]] = []
+    matrix_b: list[tuple[int, int]] = []
+
+    for instruction in instructions:
+        row = [0] * len(labels)
+        match instruction:
+            case (str() as label1, int() as x, int() as y):
+                # label1_x = x
+                row[label_index[label1]] = 1
+                matrix_b.append((x, y))
+            case (str() as label1, int() as dx, int() as dy, str() as label2):
+                # label1_x - label2_x = dx
+                row[label_index[label1]] = 1
+                row[label_index[label2]] = -1
+                matrix_b.append((dx, dy))
+            case (str() as label1, str() as label2, str() as label3):
+                # 2*label1_x - label2_x - lebel3_x = 0
+                row[label_index[label1]] = 2
+                row[label_index[label2]] = -1
+                row[label_index[label3]] = -1
+                matrix_b.append((0, 0))
+        matrix_a.append(row)
+    matrix_x = np.linalg.lstsq(matrix_a, matrix_b)[0].round()
+    p1 = matrix_x[label_index["SHOVEL"]]
+    p2 = matrix_x[label_index["X"]]
+    print(f"{int(p1[0])},{int(p1[1])}")
+    print(f"{int(p2[0])},{int(p2[1])}")
 
 
 main()
