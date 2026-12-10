@@ -10,11 +10,8 @@ type Points = tuple[Point, ...]
 DIRS = [(0, -1), (0, 1), (-1, 0), (1, 0)]
 
 
-def try_move(region_map: dict[Point, str], x: int, y: int, dx: int, dy: int):
-    return n if (n := (x + dx, y + dy)) in region_map else (x, y)
-
-
 def bfs(region_map: dict[Point, str], start: Point):
+    """Breadth First Search"""
     dist = {start: 0}
     q = deque([start])
     while q:
@@ -28,6 +25,7 @@ def bfs(region_map: dict[Point, str], start: Point):
 
 
 def a_star(region_map: dict[Point, str], dist: dict[Point, int], start: Points):
+    """A*"""
 
     def h(n: Points):
         return max(dist[s] for s in n)
@@ -75,10 +73,10 @@ def main():
         region_map = {
             (x, y): c for y, r in enumerate(region) for x, c in enumerate(r) if c != "#"
         }
-        shelters = tuple(p for p, c in region_map.items() if c == "S")
         dist: dict[Point, int] = {}
-        for shelter in shelters:
-            dist |= bfs(region_map, shelter)
+        for p, c in region_map.items():
+            if c == "S":
+                dist |= bfs(region_map, p)
         robots = tuple(p for p, c in region_map.items() if c == "@")
         product_1 *= sum(dist[robot] for robot in robots)
         product_2 *= a_star(region_map, dist, robots)
