@@ -1,11 +1,9 @@
 use std::{cmp::min, collections::HashSet, io};
 
 fn main() {
-    let lines: Vec<String> = io::stdin().lines().collect::<Result<Vec<String>, io::Error>>().unwrap();
     let mut trees: HashSet<(i32, i32)> = HashSet::new();
-
-    for (y, row) in lines.iter().enumerate() {
-        for (x, c) in row.char_indices() {
+    for (y, row) in io::stdin().lines().enumerate() {
+        for (x, c) in row.unwrap().char_indices() {
             if c == '#' {
                 trees.insert((x.try_into().unwrap(), y.try_into().unwrap()));
             }
@@ -21,7 +19,7 @@ fn part_1(trees: &HashSet<(i32, i32)>) -> i32 {
     let mut count = 0;
     for (x, y) in trees.iter() {
         for d in 1..min(h - y, w - x) {
-            if trees.contains(&(x + d, *y)) & trees.contains(&(*x, y + d)) & trees.contains(&(x + d, y + d)) {
+            if trees.is_superset(&HashSet::from([(x + d, *y), (*x, y + d), (x + d, y + d)])) {
                 count += 1;
             }
         }
@@ -33,11 +31,11 @@ fn part_2(trees: &HashSet<(i32, i32)>) -> i32 {
     let mut trees_vec: Vec<_> = trees.iter().collect();
     trees_vec.sort();
     let mut count = 0;
-    for i in 0..(trees_vec.len()-1) {
-        for j in i+1..trees_vec.len() {
+    for i in 0..(trees_vec.len() - 1) {
+        for j in i + 1..trees_vec.len() {
             let a = trees_vec[i];
             let b = trees_vec[j];
-            let delta = (b.0 - a.0, b.1-a.1);
+            let delta = (b.0 - a.0, b.1 - a.1);
             if delta.1 <= 0 {
                 continue;
             }
